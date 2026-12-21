@@ -177,15 +177,17 @@
   .opts{display:flex;flex-direction:column;gap:10px;}
   .q,.opts{position:relative;z-index:1;}
 
-  /* скрытая буква правильного ответа: почти сливается с фоном карточки */
+  /* скрытая буква правильного ответа: маленькая, почти сливается с фоном карточки */
   .ghost-answer{
-    display:none;position:absolute;top:-28px;right:6px;z-index:0;
-    font-size:150px;line-height:1;font-weight:800;letter-spacing:-4px;
+    display:none;position:absolute;left:16px;bottom:6px;z-index:0;
+    font-size:18px;line-height:1;font-weight:700;letter-spacing:0;
     color:#f1f5f9;pointer-events:none;
     -webkit-user-select:none;-moz-user-select:none;user-select:none;
   }
   /* видна только в светлой теме («солнце»), в тёмной теме («луна») скрытые ответы убраны */
   html[data-theme="light"] .ghost-answer{display:block;}
+  /* после любого переключения темы скрытый ответ больше не показывается */
+  html.ghost-off .ghost-answer{display:none !important;}
 
   .opt{
     display:flex;align-items:center;gap:13px;
@@ -294,6 +296,7 @@
   html[data-theme="dark"] .again{background:var(--navy2);}
   .again:hover{background:#225a83;box-shadow:0 12px 30px rgba(26,74,110,.38);}
   .again:active{transform:scale(.99);}
+  .result-note{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted);line-height:1.5;font-weight:500;}
 
   .hint{text-align:center;font-size:13px;color:var(--muted);margin-top:6px;}
 
@@ -351,7 +354,7 @@
     .title.title-sm{font-size:27px;}
     .title-sub{font-size:15.5px;}
     .title-desc{font-size:14.5px;}
-    .ghost-answer{font-size:112px;top:-20px;right:2px;}
+    .ghost-answer{font-size:16px;left:12px;bottom:5px;}
     .key-warn{top:10px;padding:11px 14px;gap:10px;}
   }
 </style>
@@ -704,9 +707,9 @@ function topicFor(i){
 /* шкала оценок: 50+ — 3, 60+ — 4, 85+ — 5 */
 const SCALE = [
   {min:85, mark:"5", label:"Отлично", cls:"g5", text:"Ты знаешь курс отлично — на зачёте будет спокойно."},
-  {min:60, mark:"4", label:"Хорошо", cls:"g4", text:"Крепкий результат. Разбери ошибки — и будет пятёрка."},
-  {min:50, mark:"3", label:"Удовлетворительно", cls:"g3", text:"База есть. Пройди список ошибок и попробуй снова."},
-  {min:0,  mark:"2", label:"Неудовлетворительно", cls:"g2", text:"Пока слабовато. Разбери ошибки и пройди тест ещё раз."}
+  {min:60, mark:"4", label:"Хорошо", cls:"g4", text:"Крепкий результат. Посмотри разбор ошибок ниже."},
+  {min:50, mark:"3", label:"Удовлетворительно", cls:"g3", text:"База есть. Посмотри список ошибок ниже."},
+  {min:0,  mark:"2", label:"Неудовлетворительно", cls:"g2", text:"Пока слабовато. Посмотри разбор ошибок ниже."}
 ];
 
 /* ---------- тема ---------- */
@@ -720,12 +723,19 @@ function applyTheme(theme){
   try { localStorage.setItem(THEME_KEY, theme); } catch(e){}
 }
 
+const GHOST_OFF_KEY = "oit-test-ghost-off";
 let savedTheme = null;
-try { savedTheme = localStorage.getItem(THEME_KEY); } catch(e){}
+try {
+  savedTheme = localStorage.getItem(THEME_KEY);
+  if(localStorage.getItem(GHOST_OFF_KEY) === "1") document.documentElement.classList.add("ghost-off");
+} catch(e){}
 applyTheme(savedTheme || "light");
 
 themeBtn.addEventListener("click", () => {
   applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  /* при любом переключении темы скрытые ответы исчезают и больше не появляются */
+  document.documentElement.classList.add("ghost-off");
+  try { localStorage.setItem(GHOST_OFF_KEY, "1"); } catch(e){}
 });
 
 /* ---------- тест ---------- */
@@ -740,6 +750,7 @@ const barEl = document.getElementById("bar");
 
 let deck = [], idx = 0, correctCount = 0, answers = [], startedAt = 0, testActive = false;
 const ABORT_KEY = "oit-test-aborted";
+const RESULT_KEY = "oit-test-result";
 
 function clearAbortFlag(){
   try { sessionStorage.removeItem(ABORT_KEY); } catch(e){}
@@ -844,14 +855,28 @@ function showResult(){
   testActive = false;
   hideKeyWarn();
   clearAbortFlag();
+  const result = {
+    correctCount: correctCount,
+    total: deck.length,
+    secs: Math.round((Date.now() - startedAt) / 1000),
+    answers: answers
+  };
+  /* результат сохраняется навсегда: после перезагрузки страницы он останется, пройти тест заново нельзя */
+  try { localStorage.setItem(RESULT_KEY, JSON.stringify(result)); } catch(e){}
+  renderResult(result);
+}
+
+function renderResult(result){
   fillEl.style.width = "100%";
   topEl.style.display = "none";
 
-  const total = deck.length;
-  const percent = Math.round(correctCount / total * 100);
-  const grade = SCALE.find(g => correctCount >= g.min);
+  const total = result.total;
+  const correctCount = result.correctCount;
+  const answers = result.answers;
+  const percent = total ? Math.round(correctCount / total * 100) : 0;
+  const grade = SCALE.find(g => correctCount >= g.min) || SCALE[SCALE.length - 1];
   const wrong = total - correctCount;
-  const secs = Math.round((Date.now() - startedAt) / 1000);
+  const secs = Math.max(0, Math.round(result.secs || 0));
   const time = Math.floor(secs / 60) + " мин " + String(secs % 60).padStart(2, "0") + " с";
 
   const card = document.createElement("div");
@@ -902,15 +927,13 @@ function showResult(){
   });
   card.appendChild(review);
 
-  const again = document.createElement("button");
-  again.className = "again";
-  again.type = "button";
-  again.textContent = "Пройти заново";
-  again.addEventListener("click", start);
-  card.appendChild(again);
+  const note = document.createElement("div");
+  note.className = "result-note";
+  note.textContent = "Результат сохранён. Повторное прохождение теста недоступно.";
+  card.appendChild(note);
 
   stage.replaceChildren(card);
-  window.scrollTo({top: 0, behavior: "smooth"});
+  window.scrollTo({top: 0, behavior: "auto"});
 }
 
 function showTitle(){
@@ -970,6 +993,7 @@ function markAborted(){
 function terminateTest(){
   testActive = false;
   hideKeyWarn();
+  markAborted();
   deck = []; idx = 0; correctCount = 0; answers = [];
   setShield(false);
   topEl.style.display = "";
@@ -982,15 +1006,8 @@ function terminateTest(){
     <div class="abort-ico">⛔</div>
     <h1 class="title title-sm">Тест завершён</h1>
     <p class="title-sub">Вы вышли из теста, не завершив его</p>
-    <p class="title-desc">Тест был сразу же завершён при уходе со страницы, результат не сохранён. Чтобы пройти его снова, нажмите кнопку ниже.</p>
+    <p class="title-desc">Тест был сразу же завершён при уходе со страницы, результат не сохранён. Повторное прохождение недоступно.</p>
   `;
-
-  const btn = document.createElement("button");
-  btn.className = "start-btn";
-  btn.type = "button";
-  btn.textContent = "Начать заново";
-  btn.addEventListener("click", start);
-  card.appendChild(btn);
 
   stage.replaceChildren(card);
   window.scrollTo({top: 0, behavior: "auto"});
@@ -1014,7 +1031,6 @@ window.addEventListener("pageshow", e => {
   let aborted = false;
   try { aborted = sessionStorage.getItem(ABORT_KEY) === "1"; } catch(err){}
   if(aborted || testActive){
-    clearAbortFlag();
     terminateTest();
   }
 });
@@ -1023,16 +1039,17 @@ window.addEventListener("pageshow", e => {
 ["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach(evt => {
   document.addEventListener(evt, e => e.preventDefault());
 });
-/* блокировка копирования, печати и горячих клавиш инструментов разработчика */
+/* блокировка копирования, печати, перезагрузки и горячих клавиш инструментов разработчика */
 document.addEventListener("keydown", e => {
   const ctrl = e.ctrlKey || e.metaKey;
-  const blockedCombo = ctrl && ["KeyC","KeyX","KeyA","KeyU","KeyS","KeyP"].includes(e.code);
+  const blockedCombo = ctrl && ["KeyC","KeyX","KeyA","KeyU","KeyS","KeyP","KeyR"].includes(e.code);
   const blockedDevTools =
     e.key === "F12" || e.code === "F12" ||
     e.key === "ContextMenu" ||
     (e.shiftKey && e.key === "F10") ||
     (ctrl && e.shiftKey && ["KeyA","KeyI","KeyJ","KeyC"].includes(e.code));
-  if(blockedCombo || blockedDevTools){
+  const blockedReload = e.key === "F5" || e.code === "F5";
+  if(blockedCombo || blockedDevTools || blockedReload){
     e.preventDefault();
     e.stopPropagation();
   }
@@ -1141,13 +1158,20 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* если тест был прерван уходом со страницы — показываем экран завершения, иначе титульную */
+/* при загрузке: если тест уже пройден — показываем сохранённый результат (без возможности пройти заново),
+   если был прерван уходом со страницы — экран завершения, иначе титульную страницу */
+let savedResult = null;
+try { savedResult = JSON.parse(localStorage.getItem(RESULT_KEY) || "null"); } catch(e){}
+const hasSavedResult = !!(savedResult && typeof savedResult.correctCount === "number" &&
+  typeof savedResult.total === "number" && Array.isArray(savedResult.answers));
+
 let abortedAtLoad = false;
 try {
   abortedAtLoad = sessionStorage.getItem(ABORT_KEY) === "1";
-  sessionStorage.removeItem(ABORT_KEY);
 } catch(e){}
-if(abortedAtLoad) terminateTest();
+
+if(hasSavedResult) renderResult(savedResult);
+else if(abortedAtLoad) terminateTest();
 else showTitle();
 </script>
 </body>
