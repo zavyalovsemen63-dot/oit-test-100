@@ -283,6 +283,29 @@
 
   .hint{text-align:center;font-size:13px;color:var(--muted);margin-top:6px;}
 
+  /* ---------- защита от скриншотов ---------- */
+  .shield{
+    position:fixed;inset:0;z-index:1000;display:none;
+    align-items:center;justify-content:center;text-align:center;
+    background:var(--bg);color:var(--txt);padding:24px;
+  }
+  .shield.on{display:flex;}
+  .shield-box{max-width:420px;}
+  .shield-ico{font-size:52px;line-height:1;}
+  .shield-title{margin-top:14px;font-size:24px;font-weight:800;color:var(--txt);}
+  .shield-text{margin-top:8px;font-size:15px;color:var(--muted);line-height:1.5;}
+  .watermark{
+    position:fixed;inset:0;z-index:900;pointer-events:none;
+    background-repeat:repeat;background-position:0 0;
+  }
+  @media print{
+    body *{display:none !important;}
+    body::after{
+      content:"Печать и сохранение теста в PDF отключены.";
+      display:block;color:#000;font-size:16px;padding:20px;
+    }
+  }
+
   @media (max-width:540px){
     body{padding:14px 12px 30px;}
     .top{padding:14px 15px;border-radius:16px;}
@@ -317,6 +340,14 @@
     <div class="bar" id="bar"><div id="fill"></div></div>
   </div>
   <div id="stage"></div>
+</div>
+<div class="watermark" id="watermark" aria-hidden="true"></div>
+<div class="shield" id="shield" aria-hidden="true">
+  <div class="shield-box">
+    <div class="shield-ico">🙈</div>
+    <div class="shield-title">Тест скрыт</div>
+    <div class="shield-text">Вернитесь на эту вкладку, чтобы продолжить прохождение теста.</div>
+  </div>
 </div>
 
 <script>
@@ -878,11 +909,49 @@ function start(){
   document.addEventListener(evt, e => e.preventDefault());
 });
 document.addEventListener("keydown", e => {
-  const k = e.key.toLowerCase();
-  if((e.ctrlKey || e.metaKey) && (k === "c" || k === "x" || k === "a" || k === "u" || k === "s")){
+  if((e.ctrlKey || e.metaKey) && ["KeyC","KeyX","KeyA","KeyU","KeyS","KeyP"].includes(e.code)){
     e.preventDefault();
   }
 });
+
+/* ---------- защита от скриншотов ---------- */
+const shieldEl = document.getElementById("shield");
+
+function setShield(on){
+  shieldEl.classList.toggle("on", on);
+  shieldEl.setAttribute("aria-hidden", on ? "false" : "true");
+}
+
+/* скрываем тест, когда окно/вкладка теряет фокус (Alt+Tab, переключение вкладок, Snipping Tool) */
+window.addEventListener("blur", () => setShield(true));
+window.addEventListener("focus", () => setShield(false));
+document.addEventListener("visibilitychange", () => setShield(document.hidden));
+
+/* Print Screen: очищаем буфер обмена, чтобы снимок экрана не вставился */
+function clearClipboard(){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText("").catch(() => {});
+  }
+}
+document.addEventListener("keyup", e => {
+  if(e.key === "PrintScreen" || e.code === "PrintScreen"){
+    clearClipboard();
+    setTimeout(clearClipboard, 150);
+  }
+});
+
+/* водяной знак с ФИО поверх страницы */
+(function(){
+  const wm = document.getElementById("watermark");
+  if(!wm) return;
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200">' +
+      '<text x="180" y="100" text-anchor="middle" transform="rotate(-24 180 100)" ' +
+      'font-family="Golos Text, Arial, sans-serif" font-size="15" font-weight="600" ' +
+      'fill="#7f97ad" fill-opacity="0.22">Семён Антонович Завьялов</text>' +
+    '</svg>';
+  wm.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+})();
 
 /* ответ с клавиатуры: 1–4 */
 document.addEventListener("keydown", e => {
