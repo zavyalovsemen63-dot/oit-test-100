@@ -294,10 +294,6 @@
   .shield-ico{font-size:52px;line-height:1;}
   .shield-title{margin-top:14px;font-size:24px;font-weight:800;color:var(--txt);}
   .shield-text{margin-top:8px;font-size:15px;color:var(--muted);line-height:1.5;}
-  .watermark{
-    position:fixed;inset:0;z-index:900;pointer-events:none;
-    background-repeat:repeat;background-position:0 0;
-  }
   @media print{
     body *{display:none !important;}
     body::after{
@@ -341,12 +337,11 @@
   </div>
   <div id="stage"></div>
 </div>
-<div class="watermark" id="watermark" aria-hidden="true"></div>
 <div class="shield" id="shield" aria-hidden="true">
   <div class="shield-box">
     <div class="shield-ico">🙈</div>
     <div class="shield-title">Тест скрыт</div>
-    <div class="shield-text">Вернитесь на эту вкладку, чтобы продолжить прохождение теста.</div>
+    <div class="shield-text" id="shieldText">Вернитесь на эту вкладку, чтобы продолжить прохождение теста.</div>
   </div>
 </div>
 
@@ -908,24 +903,56 @@ function start(){
 ["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach(evt => {
   document.addEventListener(evt, e => e.preventDefault());
 });
+/* блокировка копирования, печати и горячих клавиш инструментов разработчика */
 document.addEventListener("keydown", e => {
-  if((e.ctrlKey || e.metaKey) && ["KeyC","KeyX","KeyA","KeyU","KeyS","KeyP"].includes(e.code)){
+  const ctrl = e.ctrlKey || e.metaKey;
+  const blockedCombo = ctrl && ["KeyC","KeyX","KeyA","KeyU","KeyS","KeyP"].includes(e.code);
+  const blockedDevTools =
+    e.key === "F12" || e.code === "F12" ||
+    e.key === "ContextMenu" ||
+    (e.shiftKey && e.key === "F10") ||
+    (ctrl && e.shiftKey && ["KeyA","KeyI","KeyJ","KeyC"].includes(e.code));
+  if(blockedCombo || blockedDevTools){
     e.preventDefault();
+    e.stopPropagation();
   }
-});
+}, true);
 
-/* ---------- защита от скриншотов ---------- */
+/* ---------- защита от скриншотов и просмотра кода ---------- */
 const shieldEl = document.getElementById("shield");
+const shieldTextEl = document.getElementById("shieldText");
+let devtoolsOpened = false;
 
 function setShield(on){
   shieldEl.classList.toggle("on", on);
   shieldEl.setAttribute("aria-hidden", on ? "false" : "true");
 }
 
+function updateShield(){
+  const on = devtoolsOpened || document.hidden || !document.hasFocus();
+  setShield(on);
+  shieldTextEl.textContent = devtoolsOpened
+    ? "Закройте инструменты разработчика, чтобы продолжить тест."
+    : "Вернитесь на эту вкладку, чтобы продолжить прохождение теста.";
+}
+
 /* скрываем тест, когда окно/вкладка теряет фокус (Alt+Tab, переключение вкладок, Snipping Tool) */
 window.addEventListener("blur", () => setShield(true));
-window.addEventListener("focus", () => setShield(false));
-document.addEventListener("visibilitychange", () => setShield(document.hidden));
+window.addEventListener("focus", updateShield);
+document.addEventListener("visibilitychange", updateShield);
+
+/* если открыты инструменты разработчика — прячем содержимое теста */
+function detectDevTools(){
+  const wGap = window.outerWidth - window.innerWidth;
+  const hGap = window.outerHeight - window.innerHeight;
+  const opened = wGap > 220 || hGap > 240;
+  if(opened !== devtoolsOpened){
+    devtoolsOpened = opened;
+    updateShield();
+  }
+}
+setInterval(detectDevTools, 600);
+detectDevTools();
 
 /* Print Screen: очищаем буфер обмена, чтобы снимок экрана не вставился */
 function clearClipboard(){
@@ -939,19 +966,6 @@ document.addEventListener("keyup", e => {
     setTimeout(clearClipboard, 150);
   }
 });
-
-/* водяной знак с ФИО поверх страницы */
-(function(){
-  const wm = document.getElementById("watermark");
-  if(!wm) return;
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200">' +
-      '<text x="180" y="100" text-anchor="middle" transform="rotate(-24 180 100)" ' +
-      'font-family="Golos Text, Arial, sans-serif" font-size="15" font-weight="600" ' +
-      'fill="#7f97ad" fill-opacity="0.22">Семён Антонович Завьялов</text>' +
-    '</svg>';
-  wm.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-})();
 
 /* ответ с клавиатуры: 1–4 */
 document.addEventListener("keydown", e => {
