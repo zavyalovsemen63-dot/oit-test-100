@@ -102,13 +102,12 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .author{
-    align-self:flex-start;
-    display:inline-flex;align-items:center;gap:7px;
-    background:rgba(255,217,102,.14);border:1px solid rgba(255,217,102,.35);
-    color:#fff;font-size:14px;font-weight:700;letter-spacing:.2px;
-    padding:5px 14px;border-radius:40px;
+    margin-top:22px;padding-top:16px;
+    border-top:1px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    color:var(--txt-soft);font-size:14.5px;font-weight:700;letter-spacing:.2px;
   }
-  .author::before{content:"👤";font-size:13px;}
+  .author::before{content:"👤";font-size:14px;}
   .meta{
     display:flex;align-items:center;justify-content:space-between;
     gap:12px;font-size:13.5px;color:#b7cddd;font-weight:500;
@@ -241,7 +240,6 @@
     .stat b{font-size:18px;}
     .logo{font-size:13px;padding:5px 11px;}
     .topic{font-size:11.5px;padding:5px 10px;}
-    .author{font-size:13px;padding:4px 12px;}
   }
 </style>
 </head>
@@ -252,7 +250,6 @@
       <span class="logo">📚 ОИТ<span> · тест</span></span>
       <button class="theme-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">🌙</button>
     </div>
-    <div class="author">Семён Завьялов</div>
     <div class="meta">
       <span id="counter">1 / 100</span>
       <span class="topic" id="topic">Архитектура ПК</span>
@@ -765,6 +762,11 @@ function showResult(){
   again.textContent = "Пройти заново";
   again.addEventListener("click", start);
   card.appendChild(again);
+
+  const author = document.createElement("div");
+  author.className = "author";
+  author.textContent = "Семён Завьялов";
+  card.appendChild(author);
 
   stage.replaceChildren(card);
   window.scrollTo({top: 0, behavior: "smooth"});
