@@ -162,6 +162,7 @@
 
   /* ---------- карточка ---------- */
   .card{
+    position:relative;overflow:hidden;
     background:var(--card);
     border:1px solid var(--line);
     border-radius:var(--radius);
@@ -174,6 +175,17 @@
 
   .q{font-size:22.5px;line-height:1.4;font-weight:700;margin-bottom:20px;color:var(--txt);letter-spacing:0;}
   .opts{display:flex;flex-direction:column;gap:10px;}
+  .q,.opts{position:relative;z-index:1;}
+
+  /* скрытая буква правильного ответа: почти сливается с фоном карточки */
+  .ghost-answer{
+    display:none;position:absolute;top:-28px;right:6px;z-index:0;
+    font-size:150px;line-height:1;font-weight:800;letter-spacing:-4px;
+    color:#f1f5f9;pointer-events:none;
+    -webkit-user-select:none;-moz-user-select:none;user-select:none;
+  }
+  /* видна только в светлой теме («солнце»), в тёмной теме («луна») скрытые ответы убраны */
+  html[data-theme="light"] .ghost-answer{display:block;}
 
   .opt{
     display:flex;align-items:center;gap:13px;
@@ -296,6 +308,24 @@
   .shield-ico{font-size:52px;line-height:1;}
   .shield-title{margin-top:14px;font-size:24px;font-weight:800;color:var(--txt);}
   .shield-text{margin-top:8px;font-size:15px;color:var(--muted);line-height:1.5;}
+
+  /* предупреждение о неправильном использовании клавиатуры */
+  .key-warn{
+    position:fixed;top:16px;left:50%;z-index:950;
+    display:flex;align-items:flex-start;gap:12px;text-align:left;
+    width:max-content;max-width:min(560px,calc(100vw - 24px));
+    padding:13px 18px;border-radius:16px;
+    background:#b45309;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.28);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate(-50%,-14px);
+    transition:opacity .2s ease,transform .2s ease,visibility .2s;
+  }
+  .key-warn.on{opacity:1;visibility:visible;transform:translate(-50%,0);}
+  .kw-ico{font-size:22px;line-height:1.2;flex-shrink:0;}
+  .kw-title{font-size:15px;font-weight:700;line-height:1.35;}
+  .kw-text{margin-top:3px;font-size:13.5px;line-height:1.45;color:#fef3c7;font-weight:500;}
+  .kw-text b{color:#fff;font-weight:700;}
+
   @media print{
     body *{display:none !important;}
     body::after{
@@ -321,6 +351,8 @@
     .title.title-sm{font-size:27px;}
     .title-sub{font-size:15.5px;}
     .title-desc{font-size:14.5px;}
+    .ghost-answer{font-size:112px;top:-20px;right:2px;}
+    .key-warn{top:10px;padding:11px 14px;gap:10px;}
   }
 </style>
 </head>
@@ -345,6 +377,13 @@
     <div class="shield-ico">🙈</div>
     <div class="shield-title">Тест скрыт</div>
     <div class="shield-text" id="shieldText">Вернитесь на эту вкладку, чтобы продолжить прохождение теста.</div>
+  </div>
+</div>
+<div class="key-warn" id="keyWarn" role="alert" aria-live="assertive" aria-hidden="true">
+  <div class="kw-ico">⚠️</div>
+  <div>
+    <div class="kw-title">Клавиатура используется не по назначению</div>
+    <div class="kw-text">Во время теста разрешены только цифры 1–4 для выбора ответа. Предупреждение исчезнет через <b id="kwSec">5</b> с.</div>
   </div>
 </div>
 
@@ -737,6 +776,14 @@ function renderQuestion(){
   const card = document.createElement("div");
   card.className = "card";
 
+  /* скрытая буква правильного ответа (сливается с фоном) */
+  const correctIdx = item.options.findIndex(o => o.ok);
+  const ghost = document.createElement("div");
+  ghost.className = "ghost-answer";
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.textContent = LETTERS[correctIdx];
+  card.appendChild(ghost);
+
   const h = document.createElement("div");
   h.className = "q";
   h.textContent = item.q;
@@ -795,6 +842,7 @@ function answer(chosen){
 
 function showResult(){
   testActive = false;
+  hideKeyWarn();
   clearAbortFlag();
   fillEl.style.width = "100%";
   topEl.style.display = "none";
@@ -867,6 +915,7 @@ function showResult(){
 
 function showTitle(){
   testActive = false;
+  hideKeyWarn();
   topEl.style.display = "";
   metaEl.style.display = "none";
   barEl.style.display = "none";
@@ -902,6 +951,7 @@ function showTitle(){
 }
 
 function start(){
+  hideKeyWarn();
   topEl.style.display = "";
   metaEl.style.display = "";
   barEl.style.display = "";
@@ -919,6 +969,7 @@ function markAborted(){
 
 function terminateTest(){
   testActive = false;
+  hideKeyWarn();
   deck = []; idx = 0; correctCount = 0; answers = [];
   setShield(false);
   topEl.style.display = "";
@@ -985,6 +1036,42 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     e.stopPropagation();
   }
+}, true);
+
+/* ---------- блокировка клавиатуры во время теста: разрешены только цифры 1–4 ---------- */
+const keyWarnEl = document.getElementById("keyWarn");
+const kwSecEl = document.getElementById("kwSec");
+let kwTimeout = null, kwInterval = null;
+
+function hideKeyWarn(){
+  clearTimeout(kwTimeout);
+  clearInterval(kwInterval);
+  kwTimeout = kwInterval = null;
+  keyWarnEl.classList.remove("on");
+  keyWarnEl.setAttribute("aria-hidden", "true");
+}
+
+function showKeyWarn(){
+  clearTimeout(kwTimeout);
+  clearInterval(kwInterval);
+  let left = 5;
+  kwSecEl.textContent = left;
+  keyWarnEl.classList.add("on");
+  keyWarnEl.setAttribute("aria-hidden", "false");
+  kwInterval = setInterval(() => {
+    left--;
+    if(left > 0) kwSecEl.textContent = left;
+  }, 1000);
+  kwTimeout = setTimeout(hideKeyWarn, 5000);
+}
+
+document.addEventListener("keydown", e => {
+  if(!testActive) return;
+  const isAnswerKey = !e.ctrlKey && !e.altKey && !e.metaKey && ["1","2","3","4"].includes(e.key);
+  if(isAnswerKey) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  showKeyWarn();
 }, true);
 
 /* ---------- защита от скриншотов и просмотра кода ---------- */
