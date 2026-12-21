@@ -5,6 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Тест по ОИТ — 100 вопросов</title>
 <style>
+  /* ---------- шрифт Golos Text (кириллица + латиница, хранится локально) ---------- */
+  @font-face{
+    font-family:'Golos Text';font-style:normal;font-weight:400 800;font-display:swap;
+    src:url("fonts/golos-text-cyrillic-ext.woff2") format("woff2");
+    unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
+  }
+  @font-face{
+    font-family:'Golos Text';font-style:normal;font-weight:400 800;font-display:swap;
+    src:url("fonts/golos-text-cyrillic.woff2") format("woff2");
+    unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+  }
+  @font-face{
+    font-family:'Golos Text';font-style:normal;font-weight:400 800;font-display:swap;
+    src:url("fonts/golos-text-latin-ext.woff2") format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  }
+  @font-face{
+    font-family:'Golos Text';font-style:normal;font-weight:400 800;font-display:swap;
+    src:url("fonts/golos-text-latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+
   /* ---------- палитра в стиле gadget59.ru ---------- */
   :root{
     --navy:#0f2b3d;
@@ -13,59 +35,62 @@
     --radius:20px;
   }
   html[data-theme="light"]{
-    --bg:#f0f4f8;
-    --bg-glow:rgba(26,74,110,.10);
+    --bg:#eef3f8;
+    --bg-glow:rgba(26,74,110,.12);
     --card:#ffffff;
-    --card2:#f7fafc;
-    --line:#e2e8f0;
-    --line-strong:#cbd5e1;
-    --txt:#1a2a3a;
-    --txt-soft:#33475b;
-    --muted:#64748b;
-    --accent:#1a4a6e;
-    --accent-2:#2d6c9e;
+    --card2:#f5f8fb;
+    --line:#d6e0ea;
+    --line-strong:#8fa6bb;
+    --txt:#0d1b2a;
+    --txt-soft:#1d3247;
+    --muted:#435568;
+    --accent:#15466b;
+    --accent-2:#1f5f8f;
     --accent-soft:rgba(26,74,110,.08);
-    --accent-border:rgba(26,74,110,.25);
-    --opt:#fafbfc;
-    --opt-hover:#f0f6ff;
-    --ok:#16a34a;
-    --ok-soft:rgba(22,163,74,.10);
-    --bad:#dc2626;
-    --bad-soft:rgba(220,38,38,.09);
-    --shadow:0 12px 34px rgba(15,43,61,.10);
-    --header:linear-gradient(135deg,#0f2b3d 0%,#1a4a6e 100%);
-    --key:#eef2f6;
-    --key-txt:#41586d;
+    --accent-border:rgba(26,74,110,.28);
+    --opt:#ffffff;
+    --opt-hover:#eef5ff;
+    --ok:#15803d;
+    --ok-soft:rgba(21,128,61,.09);
+    --bad:#b91c1c;
+    --bad-soft:rgba(185,28,28,.08);
+    --warn:#9a5b00;
+    --shadow:0 12px 34px rgba(15,43,61,.12);
+    --header:linear-gradient(135deg,#0d2738 0%,#164769 100%);
+    --key:#e8eef4;
+    --key-txt:#2b4257;
   }
   html[data-theme="dark"]{
-    --bg:#0a1922;
+    --bg:#091821;
     --bg-glow:rgba(26,74,110,.35);
-    --card:#102836;
-    --card2:#14303f;
-    --line:#1e3a5f;
-    --line-strong:#2a4f77;
-    --txt:#e9eff5;
-    --txt-soft:#c2d2e0;
-    --muted:#8ba6bd;
-    --accent:#7fc4ff;
+    --card:#0f2735;
+    --card2:#153344;
+    --line:#2a4d69;
+    --line-strong:#4a78a3;
+    --txt:#f4f8fc;
+    --txt-soft:#d9e6f2;
+    --muted:#aec6db;
+    --accent:#8ccbff;
     --accent-2:#ffd966;
-    --accent-soft:rgba(127,196,255,.10);
-    --accent-border:rgba(127,196,255,.28);
-    --opt:#0e2532;
-    --opt-hover:#12303f;
-    --ok:#34d399;
-    --ok-soft:rgba(52,211,153,.12);
-    --bad:#f87171;
-    --bad-soft:rgba(248,113,113,.12);
-    --shadow:0 18px 44px rgba(0,0,0,.45);
-    --header:linear-gradient(135deg,#0d2432 0%,#173e5a 100%);
-    --key:#17313f;
-    --key-txt:#9fbbd4;
+    --accent-soft:rgba(140,203,255,.10);
+    --accent-border:rgba(140,203,255,.32);
+    --opt:#0d2431;
+    --opt-hover:#143547;
+    --ok:#5ee08f;
+    --ok-soft:rgba(94,224,143,.12);
+    --bad:#ff8a8a;
+    --bad-soft:rgba(255,138,138,.12);
+    --warn:#fbbf24;
+    --shadow:0 18px 44px rgba(0,0,0,.5);
+    --header:linear-gradient(135deg,#0b2130 0%,#143c59 100%);
+    --key:#1a394b;
+    --key-txt:#cfe2f2;
   }
 
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-family:"Golos Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
     background:var(--bg);
     color:var(--txt);
     line-height:1.5;
@@ -97,8 +122,8 @@
   }
   .logo span{color:var(--gold);}
   .topic{
-    background:rgba(255,255,255,.10);color:#dce9f3;
-    padding:6px 14px;border-radius:40px;font-size:12.5px;font-weight:500;
+    background:rgba(255,255,255,.12);color:#e6f1fa;
+    padding:6px 14px;border-radius:40px;font-size:13px;font-weight:600;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .author{
@@ -110,7 +135,7 @@
   .author::before{content:"👤";font-size:14px;}
   .meta{
     display:flex;align-items:center;justify-content:space-between;
-    gap:12px;font-size:13.5px;color:#b7cddd;font-weight:500;
+    gap:12px;font-size:14px;color:#d3e2ee;font-weight:500;
   }
   #counter{font-variant-numeric:tabular-nums;color:#fff;font-weight:700;letter-spacing:.4px;}
 
@@ -144,7 +169,7 @@
   }
   @keyframes in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 
-  .q{font-size:22px;line-height:1.42;font-weight:700;margin-bottom:20px;color:var(--txt);letter-spacing:-.2px;}
+  .q{font-size:22.5px;line-height:1.4;font-weight:700;margin-bottom:20px;color:var(--txt);letter-spacing:0;}
   .opts{display:flex;flex-direction:column;gap:10px;}
 
   .opt{
@@ -153,8 +178,8 @@
     background:var(--opt);color:var(--txt);
     border:1.5px solid var(--line);
     border-radius:14px;
-    padding:14px 16px;
-    font:inherit;font-size:15.5px;line-height:1.45;
+    padding:15px 17px;
+    font:inherit;font-size:16px;font-weight:500;line-height:1.45;
     cursor:pointer;
     transition:border-color .15s,background .15s,transform .08s;
   }
@@ -162,10 +187,10 @@
   .opt:active:not(:disabled){transform:scale(.996);}
   .opt:disabled{cursor:default;}
   .opt .key{
-    flex-shrink:0;width:27px;height:27px;border-radius:8px;
+    flex-shrink:0;width:28px;height:28px;border-radius:8px;
     display:grid;place-items:center;
     background:var(--key);border:1px solid var(--line-strong);
-    font-size:12.5px;font-weight:700;color:var(--key-txt);
+    font-size:13px;font-weight:700;color:var(--key-txt);
     transition:background .15s,color .15s,border-color .15s;
   }
   .opt .txt{flex:1;}
@@ -180,35 +205,39 @@
 
   /* ---------- итог ---------- */
   .result{text-align:center;padding:34px 26px;}
-  .score{font-size:60px;font-weight:800;line-height:1;letter-spacing:-2px;color:var(--accent);}
+  .score{font-size:60px;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--accent);}
   html[data-theme="dark"] .score{color:var(--gold);}
   .score small{font-size:21px;color:var(--muted);font-weight:600;letter-spacing:0;}
   .grade{
     display:inline-flex;align-items:center;gap:9px;margin-top:16px;
-    padding:9px 20px;border-radius:40px;font-weight:700;font-size:16.5px;
+    padding:9px 20px;border-radius:40px;font-weight:700;font-size:17px;
     border:1.5px solid var(--line);background:var(--card2);
   }
   .grade b{font-size:21px;}
-  .verdict{margin-top:14px;color:var(--muted);font-size:15px;line-height:1.55;}
-  .scale{margin-top:18px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px;}
+  .grade.g5 b{color:var(--ok);}
+  .grade.g4 b{color:var(--accent);}
+  .grade.g3 b{color:var(--warn);}
+  .grade.g2 b{color:var(--bad);}
+  .verdict{margin-top:14px;color:var(--muted);font-size:15.5px;font-weight:500;line-height:1.55;}
+  .scale{margin-top:18px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px;}
   .scale span{white-space:nowrap;}
 
   .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:22px;}
   .stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 8px;}
   .stat b{display:block;font-size:21px;line-height:1.2;}
-  .stat span{font-size:12px;color:var(--muted);}
+  .stat span{font-size:12.5px;color:var(--muted);font-weight:500;}
   .stat.good b{color:var(--ok);}
   .stat.bad b{color:var(--bad);}
 
   .review{margin-top:26px;text-align:left;}
   .review h3{
-    font-size:12.5px;text-transform:uppercase;letter-spacing:1.2px;
-    color:var(--muted);margin-bottom:12px;font-weight:700;
+    font-size:13px;text-transform:uppercase;letter-spacing:1.1px;
+    color:var(--txt-soft);margin-bottom:12px;font-weight:700;
   }
   .row{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;}
-  .row .rq{font-weight:600;font-size:14.5px;line-height:1.45;margin-bottom:8px;color:var(--txt);}
-  .row .ra{font-size:13.8px;line-height:1.5;}
-  .row .ra div{padding-left:19px;position:relative;}
+  .row .rq{font-weight:600;font-size:15.5px;line-height:1.45;margin-bottom:8px;color:var(--txt);}
+  .row .ra{font-size:14.8px;line-height:1.55;}
+  .row .ra div{padding-left:20px;position:relative;font-weight:500;}
   .row .ra div::before{position:absolute;left:0;font-weight:700;}
   .row .ra .wrong{color:var(--bad);}
   .row .ra .wrong::before{content:"✕";}
@@ -227,14 +256,14 @@
   .again:hover{background:#225a83;box-shadow:0 12px 30px rgba(26,74,110,.38);}
   .again:active{transform:scale(.99);}
 
-  .hint{text-align:center;font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .hint{text-align:center;font-size:13px;color:var(--muted);margin-top:6px;}
 
   @media (max-width:540px){
     body{padding:14px 12px 30px;}
     .top{padding:14px 15px;border-radius:16px;}
     .card{padding:20px 17px 18px;border-radius:16px;}
-    .q{font-size:18.5px;margin-bottom:16px;}
-    .opt{font-size:14.5px;padding:13px 13px;gap:10px;}
+    .q{font-size:19.5px;margin-bottom:16px;}
+    .opt{font-size:15.5px;padding:14px 14px;gap:11px;}
     .score{font-size:48px;}
     .stats{gap:8px;}
     .stat b{font-size:18px;}
@@ -575,10 +604,10 @@ function topicFor(i){
 
 /* шкала оценок: 50+ — 3, 60+ — 4, 85+ — 5 */
 const SCALE = [
-  {min:85, mark:"5", label:"Отлично", color:"#16a34a", text:"Ты знаешь курс отлично — на зачёте будет спокойно."},
-  {min:60, mark:"4", label:"Хорошо", color:"#1a4a6e", text:"Крепкий результат. Разбери ошибки — и будет пятёрка."},
-  {min:50, mark:"3", label:"Удовлетворительно", color:"#b8860b", text:"База есть. Пройди список ошибок и попробуй снова."},
-  {min:0,  mark:"2", label:"Неудовлетворительно", color:"#dc2626", text:"Пока слабовато. Разбери ошибки и пройди тест ещё раз."}
+  {min:85, mark:"5", label:"Отлично", cls:"g5", text:"Ты знаешь курс отлично — на зачёте будет спокойно."},
+  {min:60, mark:"4", label:"Хорошо", cls:"g4", text:"Крепкий результат. Разбери ошибки — и будет пятёрка."},
+  {min:50, mark:"3", label:"Удовлетворительно", cls:"g3", text:"База есть. Пройди список ошибок и попробуй снова."},
+  {min:0,  mark:"2", label:"Неудовлетворительно", cls:"g2", text:"Пока слабовато. Разбери ошибки и пройди тест ещё раз."}
 ];
 
 /* ---------- тема ---------- */
@@ -713,7 +742,7 @@ function showResult(){
 
   card.innerHTML = `
     <div class="score">${correctCount}<small> / ${total}</small></div>
-    <div class="grade"><b style="color:${grade.color}">${grade.mark}</b> ${grade.label} · ${percent}%</div>
+    <div class="grade ${grade.cls}"><b>${grade.mark}</b> ${grade.label} · ${percent}%</div>
     <div class="verdict">${grade.text}</div>
     <div class="stats">
       <div class="stat good"><b>${correctCount}</b><span>верно</span></div>
