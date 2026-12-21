@@ -87,10 +87,12 @@
     --key-txt:#cfe2f2;
   }
 
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
   body{
     font-family:"Golos Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    -webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
     background:var(--bg);
     color:var(--txt);
     line-height:1.5;
@@ -870,6 +872,17 @@ function start(){
   renderQuestion();
   window.scrollTo({top: 0, behavior: "smooth"});
 }
+
+/* запрет копирования текста вопросов и ответов */
+["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach(evt => {
+  document.addEventListener(evt, e => e.preventDefault());
+});
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if((e.ctrlKey || e.metaKey) && (k === "c" || k === "x" || k === "a" || k === "u" || k === "s")){
+    e.preventDefault();
+  }
+});
 
 /* ответ с клавиатуры: 1–4 */
 document.addEventListener("keydown", e => {
