@@ -127,10 +127,11 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .author{
-    margin-top:22px;padding-top:16px;
-    border-top:1px dashed var(--line);
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    color:var(--txt-soft);font-size:14.5px;font-weight:700;letter-spacing:.2px;
+    align-self:flex-start;
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);
+    color:#fff;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+    padding:6px 15px;border-radius:40px;
   }
   .author::before{content:"👤";font-size:14px;}
   .meta{
@@ -203,6 +204,28 @@
   .opt.bad .mark{opacity:1;color:var(--bad);}
   .opt.dim{opacity:.5;}
 
+  /* ---------- титульная страница ---------- */
+  .title-card{text-align:center;padding:44px 30px 36px;}
+  .title-kicker{
+    display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-border);
+    padding:6px 14px;border-radius:40px;
+  }
+  .title{font-size:42px;line-height:1.12;font-weight:800;letter-spacing:-.6px;margin-top:18px;color:var(--txt);}
+  .title-sub{margin-top:10px;font-size:17px;font-weight:600;color:var(--txt-soft);}
+  .title-desc{margin:16px auto 0;max-width:580px;font-size:15.5px;line-height:1.55;color:var(--muted);font-weight:500;}
+  .start-btn{
+    margin-top:26px;width:100%;max-width:320px;
+    background:var(--navy2);border:none;color:#fff;border-radius:14px;
+    font:inherit;font-weight:700;font-size:17px;padding:16px 24px;cursor:pointer;
+    box-shadow:0 10px 26px rgba(26,74,110,.28);
+    transition:background .18s,transform .1s,box-shadow .18s;
+  }
+  .start-btn:hover{background:#225a83;box-shadow:0 12px 30px rgba(26,74,110,.38);}
+  .start-btn:active{transform:scale(.99);}
+  .start-btn:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px;}
+  .start-hint{margin-top:14px;font-size:13.5px;color:var(--muted);line-height:1.5;}
+
   /* ---------- итог ---------- */
   .result{text-align:center;padding:34px 26px;}
   .score{font-size:60px;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--accent);}
@@ -269,6 +292,11 @@
     .stat b{font-size:18px;}
     .logo{font-size:13px;padding:5px 11px;}
     .topic{font-size:11.5px;padding:5px 10px;}
+    .author{font-size:13.5px;padding:5px 12px;}
+    .title-card{padding:34px 20px 28px;}
+    .title{font-size:32px;}
+    .title-sub{font-size:15.5px;}
+    .title-desc{font-size:14.5px;}
   }
 </style>
 </head>
@@ -279,11 +307,12 @@
       <span class="logo">📚 ОИТ<span> · тест</span></span>
       <button class="theme-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">🌙</button>
     </div>
-    <div class="meta">
+    <div class="author">Семён Антонович Завьялов</div>
+    <div class="meta" id="meta">
       <span id="counter">1 / 100</span>
       <span class="topic" id="topic">Архитектура ПК</span>
     </div>
-    <div class="bar"><div id="fill"></div></div>
+    <div class="bar" id="bar"><div id="fill"></div></div>
   </div>
   <div id="stage"></div>
 </div>
@@ -636,6 +665,8 @@ const counterEl = document.getElementById("counter");
 const topicEl = document.getElementById("topic");
 const fillEl = document.getElementById("fill");
 const topEl = document.getElementById("top");
+const metaEl = document.getElementById("meta");
+const barEl = document.getElementById("bar");
 
 let deck = [], idx = 0, correctCount = 0, answers = [], startedAt = 0;
 
@@ -792,10 +823,40 @@ function showResult(){
   again.addEventListener("click", start);
   card.appendChild(again);
 
-  const author = document.createElement("div");
-  author.className = "author";
-  author.textContent = "Семён Антонович Завьялов";
-  card.appendChild(author);
+  stage.replaceChildren(card);
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function showTitle(){
+  topEl.style.display = "";
+  metaEl.style.display = "none";
+  barEl.style.display = "none";
+
+  const card = document.createElement("div");
+  card.className = "card title-card";
+  card.innerHTML = `
+    <div class="title-kicker">Основы информационных технологий</div>
+    <h1 class="title">Тест по ОИТ</h1>
+    <p class="title-sub">100 вопросов · 10 тем · итоговая оценка</p>
+    <p class="title-desc">Проверьте знания по архитектуре ПК, оперативной памяти, процессорам, накопителям, сетям, операционным системам и информационной безопасности.</p>
+    <div class="stats">
+      <div class="stat"><b>100</b><span>вопросов</span></div>
+      <div class="stat"><b>10</b><span>тем</span></div>
+      <div class="stat"><b>4</b><span>варианта ответа</span></div>
+    </div>
+  `;
+
+  const btn = document.createElement("button");
+  btn.className = "start-btn";
+  btn.type = "button";
+  btn.textContent = "Начать тест";
+  btn.addEventListener("click", start);
+  card.appendChild(btn);
+
+  const hint = document.createElement("div");
+  hint.className = "start-hint";
+  hint.textContent = "Выберите один вариант ответа. Разбор всех ответов появится в конце теста.";
+  card.appendChild(hint);
 
   stage.replaceChildren(card);
   window.scrollTo({top: 0, behavior: "smooth"});
@@ -803,6 +864,8 @@ function showResult(){
 
 function start(){
   topEl.style.display = "";
+  metaEl.style.display = "";
+  barEl.style.display = "";
   buildDeck();
   renderQuestion();
   window.scrollTo({top: 0, behavior: "smooth"});
@@ -818,7 +881,7 @@ document.addEventListener("keydown", e => {
   }
 });
 
-start();
+showTitle();
 </script>
 </body>
 </html>
