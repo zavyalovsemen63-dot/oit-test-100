@@ -267,6 +267,20 @@
   .again:active{transform:scale(.99);}
   .result-note{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted);line-height:1.5;font-weight:500;}
 
+  /* кнопка повторного прохождения — в самом низу экрана результата */
+  .retry{
+    margin-top:20px;width:100%;
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    background:var(--gold);border:1.5px solid var(--gold);
+    color:#0f2b3d;border-radius:14px;
+    font:inherit;font-weight:800;font-size:16px;padding:15px 20px;cursor:pointer;
+    box-shadow:0 10px 26px rgba(255,217,102,.22);
+    transition:background .18s,border-color .18s,transform .1s,box-shadow .18s;
+  }
+  .retry:hover{background:#ffe694;border-color:#ffe694;box-shadow:0 12px 30px rgba(255,217,102,.34);}
+  .retry:active{transform:scale(.99);}
+  .retry:focus-visible{outline:3px solid #fff;outline-offset:3px;}
+
   .hint{text-align:center;font-size:13px;color:var(--muted);margin-top:6px;}
 
   /* ---------- защита от скриншотов ---------- */
@@ -843,10 +857,11 @@ function showResult(){
   };
   /* результат сохраняется навсегда: после перезагрузки страницы он останется, пройти тест заново нельзя */
   try { localStorage.setItem(RESULT_KEY, JSON.stringify(result)); } catch(e){}
-  renderResult(result);
+  renderResult(result, { fresh: true });
 }
 
-function renderResult(result){
+function renderResult(result, opts){
+  const fresh = !!(opts && opts.fresh);
   setGhost("");
   fillEl.style.width = "100%";
   topEl.style.display = "none";
@@ -910,11 +925,31 @@ function renderResult(result){
 
   const note = document.createElement("div");
   note.className = "result-note";
-  note.textContent = "Результат сохранён. Повторное прохождение теста недоступно.";
+  note.textContent = fresh
+    ? "Результат сохранён. Он останется на этом устройстве, даже если закрыть браузер, — до момента, пока вы не нажмёте «Пройти тест заново»."
+    : "Результат сохранён и будет храниться, пока вы не нажмёте «Пройти тест заново». Тогда тест начнётся с чистого листа.";
   card.appendChild(note);
+
+  /* кнопка повторного прохождения — в самом низу экрана результата */
+  const retryBtn = document.createElement("button");
+  retryBtn.className = "retry";
+  retryBtn.type = "button";
+  retryBtn.textContent = "🔄 Пройти тест заново";
+  retryBtn.addEventListener("click", retryTest);
+  card.appendChild(retryBtn);
 
   stage.replaceChildren(card);
   window.scrollTo({top: 0, behavior: "auto"});
+}
+
+/* ---------- повторное прохождение: результат стирается и тест начинается заново ---------- */
+function retryTest(){
+  try { localStorage.removeItem(RESULT_KEY); } catch(e){}
+  clearPaused();
+  clearAbortFlag();
+  setShield(false);
+  deck = []; idx = 0; correctCount = 0; answers = [];
+  showTitle();
 }
 
 function showTitle(){
