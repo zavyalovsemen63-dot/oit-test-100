@@ -109,6 +109,18 @@
     padding:6px 15px;border-radius:40px;
   }
   .author::before{content:"👤";font-size:14px;}
+
+  /* кнопка «Выйти» — приостановить тест и уйти (прогресс сохраняется) */
+  .exit-btn{
+    display:none;align-items:center;gap:6px;flex-shrink:0;
+    background:rgba(255,217,102,.16);border:1px solid rgba(255,217,102,.55);
+    color:#ffe39a;font:inherit;font-size:13.5px;font-weight:700;letter-spacing:.2px;
+    padding:7px 14px;border-radius:40px;cursor:pointer;white-space:nowrap;
+    transition:background .15s,transform .1s,border-color .15s;
+  }
+  .exit-btn:hover{background:rgba(255,217,102,.28);border-color:rgba(255,217,102,.8);}
+  .exit-btn:active{transform:scale(.97);}
+  .exit-btn.on{display:inline-flex;}
   .meta{
     display:flex;align-items:center;justify-content:space-between;
     gap:12px;font-size:14px;color:#d3e2ee;font-weight:500;
@@ -143,7 +155,7 @@
   .ghost-answer{
     display:none;
     font-size:13px;line-height:1;font-weight:700;letter-spacing:0;
-    color:#0a1a26;pointer-events:none;
+    color:#1a2c39;pointer-events:none;
     -webkit-user-select:none;-moz-user-select:none;user-select:none;
   }
   .ghost-answer.on{display:inline-block;}
@@ -306,6 +318,7 @@
     .logo{font-size:13px;padding:5px 11px;}
     .topic{font-size:11.5px;padding:5px 10px;}
     .author{font-size:13.5px;padding:5px 12px;}
+    .exit-btn{font-size:12.5px;padding:6px 11px;}
     .title-card{padding:34px 20px 28px;}
     .title{font-size:32px;}
     .title.title-sm{font-size:27px;}
@@ -321,6 +334,7 @@
   <div class="top" id="top">
     <div class="top-row">
       <span class="logo"><span class="ghost-answer" id="ghostAnswer" aria-hidden="true"></span>📚 ОИТ<span class="logo-sub"> · тест</span></span>
+      <button class="exit-btn" id="exitBtn" type="button" title="Приостановить тест и выйти — прогресс сохранится" aria-label="Приостановить тест и выйти">⏸ Выйти</button>
     </div>
     <div class="authors">
       <div class="author">Семён Антонович Завьялов</div>
@@ -681,6 +695,7 @@ const topEl = document.getElementById("top");
 const metaEl = document.getElementById("meta");
 const barEl = document.getElementById("bar");
 const ghostEl = document.getElementById("ghostAnswer");
+const exitBtn = document.getElementById("exitBtn");
 
 /* скрытая буква правильного ответа в логотипе (слева от стопки книг) */
 function setGhost(letter){
@@ -689,11 +704,38 @@ function setGhost(letter){
 }
 
 let deck = [], idx = 0, correctCount = 0, answers = [], startedAt = 0, testActive = false;
+let pausedElapsedMs = 0;
 const ABORT_KEY = "oit-test-aborted";
 const RESULT_KEY = "oit-test-result";
+const PAUSE_KEY = "oit-test-paused";
 
 function clearAbortFlag(){
   try { sessionStorage.removeItem(ABORT_KEY); } catch(e){}
+}
+
+/* ---------- пауза («Выйти»): прогресс сохраняется, можно уйти и вернуться ---------- */
+function savePaused(){
+  const state = { deck: deck, idx: idx, correctCount: correctCount, answers: answers, elapsedMs: pausedElapsedMs };
+  try { localStorage.setItem(PAUSE_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function clearPaused(){
+  try { localStorage.removeItem(PAUSE_KEY); } catch(e){}
+}
+
+function loadPaused(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(PAUSE_KEY) || "null"); } catch(e){}
+  if(!s || !Array.isArray(s.deck) || !s.deck.length) return false;
+  if(typeof s.idx !== "number" || s.idx < 0 || s.idx >= s.deck.length) return false;
+  if(!Array.isArray(s.answers)) return false;
+  deck = s.deck;
+  idx = s.idx;
+  correctCount = typeof s.correctCount === "number" ? s.correctCount : 0;
+  answers = s.answers;
+  pausedElapsedMs = Math.max(0, typeof s.elapsedMs === "number" ? s.elapsedMs : 0);
+  startedAt = Date.now() - pausedElapsedMs;
+  return true;
 }
 
 function shuffle(arr){
@@ -791,6 +833,8 @@ function showResult(){
   testActive = false;
   hideKeyWarn();
   clearAbortFlag();
+  clearPaused();
+  exitBtn.classList.remove("on");
   const result = {
     correctCount: correctCount,
     total: deck.length,
@@ -877,6 +921,7 @@ function showTitle(){
   testActive = false;
   hideKeyWarn();
   setGhost("");
+  exitBtn.classList.remove("on");
   topEl.style.display = "";
   metaEl.style.display = "none";
   barEl.style.display = "none";
@@ -916,12 +961,79 @@ function start(){
   topEl.style.display = "";
   metaEl.style.display = "";
   barEl.style.display = "";
+  exitBtn.classList.add("on");
   clearAbortFlag();
+  clearPaused();
+  pausedElapsedMs = 0;
   testActive = true;
   buildDeck();
   renderQuestion();
   window.scrollTo({top: 0, behavior: "smooth"});
 }
+
+/* приостановить тест и уйти (например, при воздушной тревоге) */
+function pauseTest(){
+  if(!testActive) return;
+  testActive = false;
+  pausedElapsedMs = Math.max(0, Date.now() - startedAt);
+  savePaused();
+  hideKeyWarn();
+  setGhost("");
+  setShield(false);
+  clearAbortFlag();
+  showPauseScreen();
+  window.scrollTo({top: 0, behavior: "auto"});
+}
+
+function showPauseScreen(){
+  testActive = false;
+  hideKeyWarn();
+  setGhost("");
+  topEl.style.display = "";
+  metaEl.style.display = "none";
+  barEl.style.display = "none";
+  exitBtn.classList.remove("on");
+
+  const card = document.createElement("div");
+  card.className = "card title-card";
+  card.innerHTML = `
+    <div class="abort-ico">⏸️</div>
+    <h1 class="title title-sm">Тест приостановлен</h1>
+    <p class="title-sub">Прогресс сохранён — можно спокойно уйти</p>
+    <p class="title-desc">Если объявлена беспилотная или ракетная опасность, пройдите в укрытие и следите за оповещениями. Можно переходить на другие сайты, вкладки и в мессенджеры — тест не завершится. Когда всё успокоится, вернитесь и нажмите «Продолжить тест».</p>
+  `;
+
+  const btn = document.createElement("button");
+  btn.className = "start-btn";
+  btn.type = "button";
+  btn.textContent = "Продолжить тест";
+  btn.addEventListener("click", resumeTest);
+  card.appendChild(btn);
+
+  const hint = document.createElement("div");
+  hint.className = "start-hint";
+  hint.textContent = "Отвечено вопросов: " + idx + " из " + deck.length + ". Пока тест приостановлен, время не идёт.";
+  card.appendChild(hint);
+
+  stage.replaceChildren(card);
+}
+
+function resumeTest(){
+  if(!deck.length || idx >= deck.length){ showTitle(); return; }
+  hideKeyWarn();
+  clearPaused();
+  clearAbortFlag();
+  testActive = true;
+  startedAt = Date.now() - pausedElapsedMs;
+  topEl.style.display = "";
+  metaEl.style.display = "";
+  barEl.style.display = "";
+  exitBtn.classList.add("on");
+  renderQuestion();
+  window.scrollTo({top: 0, behavior: "auto"});
+}
+
+exitBtn.addEventListener("click", pauseTest);
 
 /* ---------- завершение теста при выходе со страницы ---------- */
 function markAborted(){
@@ -932,6 +1044,8 @@ function terminateTest(){
   testActive = false;
   hideKeyWarn();
   setGhost("");
+  exitBtn.classList.remove("on");
+  clearPaused();
   markAborted();
   deck = []; idx = 0; correctCount = 0; answers = [];
   setShield(false);
@@ -1089,7 +1203,7 @@ document.addEventListener("keyup", e => {
 
 /* ответ с клавиатуры: 1–4 */
 document.addEventListener("keydown", e => {
-  if(e.repeat || idx >= deck.length) return;
+  if(!testActive || e.repeat || idx >= deck.length) return;
   const n = parseInt(e.key, 10);
   if(n >= 1 && n <= 4){
     const buttons = stage.querySelectorAll(".opt");
@@ -1098,6 +1212,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* при загрузке: если тест уже пройден — показываем сохранённый результат (без возможности пройти заново),
+   если тест был приостановлен кнопкой «Выйти» — экран паузы с кнопкой «Продолжить тест»,
    если был прерван уходом со страницы — экран завершения, иначе титульную страницу */
 let savedResult = null;
 try { savedResult = JSON.parse(localStorage.getItem(RESULT_KEY) || "null"); } catch(e){}
@@ -1110,6 +1225,7 @@ try {
 } catch(e){}
 
 if(hasSavedResult) renderResult(savedResult);
+else if(loadPaused()) showPauseScreen();
 else if(abortedAtLoad) terminateTest();
 else showTitle();
 </script>
