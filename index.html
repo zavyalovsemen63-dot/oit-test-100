@@ -101,6 +101,14 @@
     padding:6px 14px;border-radius:40px;font-size:12.5px;font-weight:500;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
+  .author{
+    align-self:flex-start;
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(255,217,102,.14);border:1px solid rgba(255,217,102,.35);
+    color:#fff;font-size:14px;font-weight:700;letter-spacing:.2px;
+    padding:5px 14px;border-radius:40px;
+  }
+  .author::before{content:"👤";font-size:13px;}
   .meta{
     display:flex;align-items:center;justify-content:space-between;
     gap:12px;font-size:13.5px;color:#b7cddd;font-weight:500;
@@ -233,6 +241,7 @@
     .stat b{font-size:18px;}
     .logo{font-size:13px;padding:5px 11px;}
     .topic{font-size:11.5px;padding:5px 10px;}
+    .author{font-size:13px;padding:4px 12px;}
   }
 </style>
 </head>
@@ -243,6 +252,7 @@
       <span class="logo">📚 ОИТ<span> · тест</span></span>
       <button class="theme-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">🌙</button>
     </div>
+    <div class="author">Семён Завьялов</div>
     <div class="meta">
       <span id="counter">1 / 100</span>
       <span class="topic" id="topic">Архитектура ПК</span>
@@ -601,7 +611,7 @@ const topicEl = document.getElementById("topic");
 const fillEl = document.getElementById("fill");
 const topEl = document.getElementById("top");
 
-let deck = [], idx = 0, correctCount = 0, mistakes = [], locked = false, startedAt = 0;
+let deck = [], idx = 0, correctCount = 0, answers = [], startedAt = 0;
 
 function shuffle(arr){
   const a = arr.slice();
@@ -621,7 +631,7 @@ function buildDeck(){
       ...item.w.map(text => ({text, ok:false}))
     ])
   })));
-  idx = 0; correctCount = 0; mistakes = []; locked = false;
+  idx = 0; correctCount = 0; answers = [];
   startedAt = Date.now();
 }
 
@@ -669,38 +679,25 @@ function renderQuestion(){
 }
 
 function answer(chosen){
-  if(locked) return;
-  locked = true;
+  if(idx >= deck.length) return;
 
   const item = deck[idx];
-  const buttons = stage.querySelectorAll(".opt");
-  const chosenBtn = buttons[chosen];
-  const isRight = item.options[chosen].ok;
+  const chosenOpt = item.options[chosen];
+  const isRight = chosenOpt.ok;
 
-  if(isRight){
-    correctCount++;
-  } else {
-    const correctIndex = item.options.findIndex(o => o.ok);
-    mistakes.push({
-      q: item.q,
-      chosen: item.options[chosen].text,
-      right: item.options[correctIndex].text
-    });
-  }
+  if(isRight) correctCount++;
 
-  buttons.forEach((btn, i) => {
-    btn.disabled = true;
-    if(item.options[i].ok) btn.classList.add("ok");
-    else if(i !== chosen) btn.classList.add("dim");
+  answers.push({
+    q: item.q,
+    topic: item.topic,
+    chosen: chosenOpt.text,
+    right: item.options.find(o => o.ok).text,
+    isRight: isRight
   });
-  if(!isRight) chosenBtn.classList.add("bad");
 
-  setTimeout(() => {
-    idx++;
-    locked = false;
-    if(idx < deck.length) renderQuestion();
-    else showResult();
-  }, isRight ? 600 : 950);
+  idx++;
+  if(idx < deck.length) renderQuestion();
+  else showResult();
 }
 
 function showResult(){
@@ -731,35 +728,36 @@ function showResult(){
     </div>
   `;
 
-  if(mistakes.length){
-    const review = document.createElement("div");
-    review.className = "review";
-    review.innerHTML = "<h3>Разбор ошибок (" + mistakes.length + ")</h3>";
-    mistakes.forEach(m => {
-      const row = document.createElement("div");
-      row.className = "row";
+  const review = document.createElement("div");
+  review.className = "review";
+  review.innerHTML = "<h3>Разбор ответов · верно " + correctCount + " · ошибок " + wrong + "</h3>";
+  answers.forEach((m, n) => {
+    const row = document.createElement("div");
+    row.className = "row";
 
-      const rq = document.createElement("div");
-      rq.className = "rq";
-      rq.textContent = m.q;
+    const rq = document.createElement("div");
+    rq.className = "rq";
+    rq.textContent = (n + 1) + ". " + m.q;
 
-      const ra = document.createElement("div");
-      ra.className = "ra";
+    const ra = document.createElement("div");
+    ra.className = "ra";
 
-      const w1 = document.createElement("div");
-      w1.className = "wrong";
-      w1.textContent = m.chosen;
+    const chosenEl = document.createElement("div");
+    chosenEl.className = m.isRight ? "right" : "wrong";
+    chosenEl.textContent = m.chosen;
+    ra.appendChild(chosenEl);
 
-      const w2 = document.createElement("div");
-      w2.className = "right";
-      w2.textContent = m.right;
+    if(!m.isRight){
+      const rightEl = document.createElement("div");
+      rightEl.className = "right";
+      rightEl.textContent = m.right;
+      ra.appendChild(rightEl);
+    }
 
-      ra.append(w1, w2);
-      row.append(rq, ra);
-      review.appendChild(row);
-    });
-    card.appendChild(review);
-  }
+    row.append(rq, ra);
+    review.appendChild(row);
+  });
+  card.appendChild(review);
 
   const again = document.createElement("button");
   again.className = "again";
@@ -781,7 +779,7 @@ function start(){
 
 /* ответ с клавиатуры: 1–4 */
 document.addEventListener("keydown", e => {
-  if(locked || idx >= deck.length) return;
+  if(e.repeat || idx >= deck.length) return;
   const n = parseInt(e.key, 10);
   if(n >= 1 && n <= 4){
     const buttons = stage.querySelectorAll(".opt");
