@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,40 +27,12 @@
     unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
   }
 
-  /* ---------- палитра в стиле gadget59.ru ---------- */
+  /* ---------- тёмная палитра в стиле gadget59.ru (единственная тема) ---------- */
   :root{
     --navy:#0f2b3d;
     --navy2:#1a4a6e;
     --gold:#ffd966;
     --radius:20px;
-  }
-  html[data-theme="light"]{
-    --bg:#eef3f8;
-    --bg-glow:rgba(26,74,110,.12);
-    --card:#ffffff;
-    --card2:#f5f8fb;
-    --line:#d6e0ea;
-    --line-strong:#8fa6bb;
-    --txt:#0d1b2a;
-    --txt-soft:#1d3247;
-    --muted:#435568;
-    --accent:#15466b;
-    --accent-2:#1f5f8f;
-    --accent-soft:rgba(26,74,110,.08);
-    --accent-border:rgba(26,74,110,.28);
-    --opt:#ffffff;
-    --opt-hover:#eef5ff;
-    --ok:#15803d;
-    --ok-soft:rgba(21,128,61,.09);
-    --bad:#b91c1c;
-    --bad-soft:rgba(185,28,28,.08);
-    --warn:#9a5b00;
-    --shadow:0 12px 34px rgba(15,43,61,.12);
-    --header:linear-gradient(135deg,#0d2738 0%,#164769 100%);
-    --key:#e8eef4;
-    --key-txt:#2b4257;
-  }
-  html[data-theme="dark"]{
     --bg:#091821;
     --bg-glow:rgba(26,74,110,.35);
     --card:#0f2735;
@@ -118,18 +90,19 @@
   }
   .top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
   .logo{
+    display:inline-flex;align-items:center;gap:3px;
     font-size:15px;font-weight:800;color:#fff;letter-spacing:.3px;
-    background:rgba(255,255,255,.10);padding:6px 14px;border-radius:40px;
+    background:rgba(255,255,255,.10);padding:6px 14px 6px 8px;border-radius:40px;
     white-space:nowrap;
   }
-  .logo span{color:var(--gold);}
+  .logo .logo-sub{color:var(--gold);}
   .topic{
     background:rgba(255,255,255,.12);color:#e6f1fa;
     padding:6px 14px;border-radius:40px;font-size:13px;font-weight:600;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
+  .authors{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
   .author{
-    align-self:flex-start;
     display:inline-flex;align-items:center;gap:8px;
     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);
     color:#fff;font-size:14.5px;font-weight:700;letter-spacing:.2px;
@@ -141,17 +114,6 @@
     gap:12px;font-size:14px;color:#d3e2ee;font-weight:500;
   }
   #counter{font-variant-numeric:tabular-nums;color:#fff;font-weight:700;letter-spacing:.4px;}
-
-  /* кнопка темы */
-  .theme-btn{
-    flex-shrink:0;width:38px;height:38px;border-radius:50%;
-    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
-    color:#fff;font-size:17px;line-height:1;cursor:pointer;
-    display:grid;place-items:center;
-    transition:background .18s,transform .12s,border-color .18s;
-  }
-  .theme-btn:hover{background:rgba(255,255,255,.22);border-color:rgba(255,217,102,.5);}
-  .theme-btn:active{transform:scale(.94);}
 
   .bar{height:7px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;}
   #fill{
@@ -177,17 +139,14 @@
   .opts{display:flex;flex-direction:column;gap:10px;}
   .q,.opts{position:relative;z-index:1;}
 
-  /* скрытая буква правильного ответа: маленькая, почти сливается с фоном карточки */
+  /* скрытая буква правильного ответа: маленькая, слева от стопки книг рядом с «ОИТ», почти сливается с фоном */
   .ghost-answer{
-    display:none;position:absolute;left:16px;bottom:6px;z-index:0;
-    font-size:18px;line-height:1;font-weight:700;letter-spacing:0;
-    color:#f1f5f9;pointer-events:none;
+    display:none;
+    font-size:18px;line-height:1;font-weight:800;letter-spacing:0;
+    color:rgba(255,255,255,.075);pointer-events:none;
     -webkit-user-select:none;-moz-user-select:none;user-select:none;
   }
-  /* видна только в светлой теме («солнце»), в тёмной теме («луна») скрытые ответы убраны */
-  html[data-theme="light"] .ghost-answer{display:block;}
-  /* после любого переключения темы скрытый ответ больше не показывается */
-  html.ghost-off .ghost-answer{display:none !important;}
+  .ghost-answer.on{display:inline-block;}
 
   .opt{
     display:flex;align-items:center;gap:13px;
@@ -246,8 +205,7 @@
 
   /* ---------- итог ---------- */
   .result{text-align:center;padding:34px 26px;}
-  .score{font-size:60px;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--accent);}
-  html[data-theme="dark"] .score{color:var(--gold);}
+  .score{font-size:60px;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--gold);}
   .score small{font-size:21px;color:var(--muted);font-weight:600;letter-spacing:0;}
   .grade{
     display:inline-flex;align-items:center;gap:9px;margin-top:16px;
@@ -293,7 +251,6 @@
     transition:background .18s,transform .1s,box-shadow .18s;
     box-shadow:0 10px 26px rgba(26,74,110,.28);
   }
-  html[data-theme="dark"] .again{background:var(--navy2);}
   .again:hover{background:#225a83;box-shadow:0 12px 30px rgba(26,74,110,.38);}
   .again:active{transform:scale(.99);}
   .result-note{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted);line-height:1.5;font-weight:500;}
@@ -354,7 +311,7 @@
     .title.title-sm{font-size:27px;}
     .title-sub{font-size:15.5px;}
     .title-desc{font-size:14.5px;}
-    .ghost-answer{font-size:16px;left:12px;bottom:5px;}
+    .ghost-answer{font-size:16px;}
     .key-warn{top:10px;padding:11px 14px;gap:10px;}
   }
 </style>
@@ -363,10 +320,12 @@
 <div class="app">
   <div class="top" id="top">
     <div class="top-row">
-      <span class="logo">📚 ОИТ<span> · тест</span></span>
-      <button class="theme-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">🌙</button>
+      <span class="logo"><span class="ghost-answer" id="ghostAnswer" aria-hidden="true"></span>📚 ОИТ<span class="logo-sub"> · тест</span></span>
     </div>
-    <div class="author">Семён Антонович Завьялов</div>
+    <div class="authors">
+      <div class="author">Семён Антонович Завьялов</div>
+      <div class="author">Александр Арасланов</div>
+    </div>
     <div class="meta" id="meta">
       <span id="counter">1 / 100</span>
       <span class="topic" id="topic">Архитектура ПК</span>
@@ -704,39 +663,13 @@ function topicFor(i){
   return "ОИТ";
 }
 
-/* шкала оценок: 50+ — 3, 60+ — 4, 85+ — 5 */
+/* шкала оценок: 51+ — 3, 75+ — 4, 90+ — 5 (меньше 51 — 2) */
 const SCALE = [
-  {min:85, mark:"5", label:"Отлично", cls:"g5", text:"Ты знаешь курс отлично — на зачёте будет спокойно."},
-  {min:60, mark:"4", label:"Хорошо", cls:"g4", text:"Крепкий результат. Посмотри разбор ошибок ниже."},
-  {min:50, mark:"3", label:"Удовлетворительно", cls:"g3", text:"База есть. Посмотри список ошибок ниже."},
+  {min:90, mark:"5", label:"Отлично", cls:"g5", text:"Ты знаешь курс отлично — на зачёте будет спокойно."},
+  {min:75, mark:"4", label:"Хорошо", cls:"g4", text:"Крепкий результат. Посмотри разбор ошибок ниже."},
+  {min:51, mark:"3", label:"Удовлетворительно", cls:"g3", text:"База есть. Посмотри список ошибок ниже."},
   {min:0,  mark:"2", label:"Неудовлетворительно", cls:"g2", text:"Пока слабовато. Посмотри разбор ошибок ниже."}
 ];
-
-/* ---------- тема ---------- */
-const THEME_KEY = "oit-test-theme";
-const themeBtn = document.getElementById("themeBtn");
-
-function applyTheme(theme){
-  document.documentElement.setAttribute("data-theme", theme);
-  themeBtn.textContent = theme === "dark" ? "☀️" : "🌙";
-  themeBtn.title = theme === "dark" ? "Светлая тема" : "Тёмная тема";
-  try { localStorage.setItem(THEME_KEY, theme); } catch(e){}
-}
-
-const GHOST_OFF_KEY = "oit-test-ghost-off";
-let savedTheme = null;
-try {
-  savedTheme = localStorage.getItem(THEME_KEY);
-  if(localStorage.getItem(GHOST_OFF_KEY) === "1") document.documentElement.classList.add("ghost-off");
-} catch(e){}
-applyTheme(savedTheme || "light");
-
-themeBtn.addEventListener("click", () => {
-  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-  /* при любом переключении темы скрытые ответы исчезают и больше не появляются */
-  document.documentElement.classList.add("ghost-off");
-  try { localStorage.setItem(GHOST_OFF_KEY, "1"); } catch(e){}
-});
 
 /* ---------- тест ---------- */
 const LETTERS = ["A","B","C","D"];
@@ -747,6 +680,13 @@ const fillEl = document.getElementById("fill");
 const topEl = document.getElementById("top");
 const metaEl = document.getElementById("meta");
 const barEl = document.getElementById("bar");
+const ghostEl = document.getElementById("ghostAnswer");
+
+/* скрытая буква правильного ответа в логотипе (слева от стопки книг) */
+function setGhost(letter){
+  ghostEl.textContent = letter || "";
+  ghostEl.classList.toggle("on", !!letter);
+}
 
 let deck = [], idx = 0, correctCount = 0, answers = [], startedAt = 0, testActive = false;
 const ABORT_KEY = "oit-test-aborted";
@@ -787,13 +727,9 @@ function renderQuestion(){
   const card = document.createElement("div");
   card.className = "card";
 
-  /* скрытая буква правильного ответа (сливается с фоном) */
+  /* скрытая буква правильного ответа (в шапке, слева у стопки книг) */
   const correctIdx = item.options.findIndex(o => o.ok);
-  const ghost = document.createElement("div");
-  ghost.className = "ghost-answer";
-  ghost.setAttribute("aria-hidden", "true");
-  ghost.textContent = LETTERS[correctIdx];
-  card.appendChild(ghost);
+  setGhost(LETTERS[correctIdx]);
 
   const h = document.createElement("div");
   h.className = "q";
@@ -867,6 +803,7 @@ function showResult(){
 }
 
 function renderResult(result){
+  setGhost("");
   fillEl.style.width = "100%";
   topEl.style.display = "none";
 
@@ -892,7 +829,7 @@ function renderResult(result){
       <div class="stat"><b>${time}</b><span>время</span></div>
     </div>
     <div class="scale">
-      Шкала: <span>0–49 — 2</span> · <span>50–59 — 3</span> · <span>60–84 — 4</span> · <span>85–100 — 5</span>
+      Шкала: <span>0–50 — 2</span> · <span>51–74 — 3</span> · <span>75–89 — 4</span> · <span>90–100 — 5</span>
     </div>
   `;
 
@@ -939,6 +876,7 @@ function renderResult(result){
 function showTitle(){
   testActive = false;
   hideKeyWarn();
+  setGhost("");
   topEl.style.display = "";
   metaEl.style.display = "none";
   barEl.style.display = "none";
@@ -993,6 +931,7 @@ function markAborted(){
 function terminateTest(){
   testActive = false;
   hideKeyWarn();
+  setGhost("");
   markAborted();
   deck = []; idx = 0; correctCount = 0; answers = [];
   setShield(false);
